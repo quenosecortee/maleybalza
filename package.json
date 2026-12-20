@@ -1,0 +1,10 @@
+{
+  "name": "sfl-que-no-nos-alcance-luzu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SFL: ¡Que no nos alcance Luzu! - endless runner 3D con ranking mundial",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

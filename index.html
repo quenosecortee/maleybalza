@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f2c47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>SFL: ¡QUE NO NOS ALCANCE LUZU!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="confetti"></canvas>
+<div id="vignette"></div>
+<div id="tint"></div>
+
+<!-- ============ MENÚ PRINCIPAL ============ -->
+<section id="menu" class="screen">
+  <button id="soundBtn" class="icon-btn top-right" aria-label="Sonido"><svg viewBox="0 0 24 24"><path class="spk" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="wave" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" fill="none" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <header class="logo">
+    <div class="badge">SFL</div>
+    <h1>¡QUE NO NOS<br><span>ALCANCE LUZU!</span></h1>
+  </header>
+  <div id="bubble" class="bubble hidden">
+    <small id="bubbleName"></small>
+    <b id="bubbleText"></b>
+    <em id="bubbleSkill"></em>
+  </div>
+  <div class="panel">
+    <button id="nameChip" class="chip">JUGADOR: <b id="playerName">—</b> · cambiar</button>
+    <div class="record">RÉCORD PERSONAL <b id="menuBest">0</b></div>
+    <div class="chars">
+      <button class="card" id="cardMale" data-char="male">
+        <i class="swatch male"></i>
+        <span class="nm">MALE</span>
+        <small>RONDINA</small>
+      </button>
+      <button class="card" id="cardBalza" data-char="balza">
+        <i class="swatch balza"></i>
+        <span class="nm">BALZA</span>
+        <small>AGUS</small>
+      </button>
+    </div>
+    <button id="outfitBtn" class="chip">VESTUARIO: <b id="outfitName">—</b></button>
+    <button id="playBtn" class="btn big">JUGAR</button>
+    <div class="row2">
+      <button id="rankBtn" class="btn ghost">RANKING</button>
+      <button id="howBtn" class="btn ghost">CÓMO JUGAR</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CÓMO JUGAR ============ -->
+<section id="how" class="screen modal hidden">
+  <div class="sheet">
+    <h2>CÓMO JUGAR</h2>
+    <ul class="how">
+      <li><b>Elegí</b> a Male o a Balza y escapá de la tele de <b>Luzu TV</b>, que te persigue por todos lados. El personaje corre solo.</li>
+      <li><b>Cambiar de carril:</b> deslizá el dedo a los costados o usá <kbd>←</kbd> <kbd>→</kbd>.</li>
+      <li><b>Saltar:</b> deslizá hacia arriba o <kbd>↑</kbd> / <kbd>Espacio</kbd>. <b>Agacharte:</b> deslizá hacia abajo o <kbd>↓</kbd>.</li>
+      <li><b>Cada choque</b> acerca a la tele. Si te alcanza, se terminó. Los <b>corazones</b> la alejan.</li>
+      <li><b>Juntá</b> micrófonos, cámaras, mates, stickers y estrellas: suman puntos y cargan tu habilidad.</li>
+      <li><b>Habilidad:</b> cuando el botón brilla, tocalo (o <kbd>Shift</kbd> / <kbd>E</kbd>).<br>
+        <span class="sk">Male:</span> «SIEMPRE SIEMPRE SIEMPRE» = escudo + impulso.<br>
+        <span class="sk">Balza:</span> Visión de águila = ves los obstáculos y el camino libre.</li>
+      <li>Superá <b>1200 puntos</b> para desbloquear el vestuario alternativo.</li>
+    </ul>
+    <button id="howClose" class="btn big">¡ENTENDIDO!</button>
+  </div>
+</section>
+
+<!-- ============ NOMBRE ============ -->
+<section id="nameScreen" class="screen modal hidden">
+  <form class="sheet small" id="nameForm" autocomplete="off">
+    <h2>¿CÓMO TE LLAMÁS?</h2>
+    <p class="hint">Es opcional. Si no ponés nombre, aparecés como Anónimo en el ranking mundial.</p>
+    <input id="nameInput" type="text" maxlength="16" placeholder="Tu nombre (opcional)" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <p id="nameErr" class="err"></p>
+    <button type="submit" class="btn big">ENTRAR</button>
+    <button type="button" id="nameSkip" class="rankline">Jugar sin nombre</button>
+  </form>
+</section>
+
+<!-- ============ RANKING ============ -->
+<section id="rank" class="screen modal hidden">
+  <div class="sheet">
+    <h2>RANKING MUNDIAL</h2>
+    <div class="rank-tabs">
+      <button type="button" id="tabBest" class="on">MEJOR PARTIDA</button>
+      <button type="button" id="tabTotal">TOTAL ACUMULADO</button>
+    </div>
+    <ol id="rankList" class="rank-list"></ol>
+    <p id="rankMe" class="rank-me"></p>
+    <p id="rankStatus" class="rank-status"></p>
+    <button id="rankClose" class="btn big">CERRAR</button>
+  </div>
+</section>
+
+<!-- ============ HUD ============ -->
+<section id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="score"><span id="score">0</span><small><span id="items">0</span> objetos</small></div>
+    <div class="luzu"><span>LUZU TV</span><div class="bar"><i id="luzuFill"></i></div></div>
+    <div class="hud-btns">
+      <button id="padBtn" class="icon-btn sm" aria-label="Botones táctiles"><svg viewBox="0 0 24 24"><path d="M4 12h6M14 12h6M12 4v6M12 14v6" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
+      <button id="soundBtn2" class="icon-btn sm" aria-label="Sonido"><svg viewBox="0 0 24 24"><path class="spk" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="wave" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" fill="none" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button id="pauseBtn" class="icon-btn sm" aria-label="Pausa"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+    </div>
+  </div>
+  <div id="zoneBanner"></div>
+  <div id="callout"></div>
+  <div id="floaters"></div>
+  <div id="pad">
+    <div class="pad-l">
+      <button class="pbtn" data-act="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="pbtn" data-act="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="pad-r">
+      <button class="pbtn" data-act="jump" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M4 15l8-8 8 8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="pbtn" data-act="slide" aria-label="Agacharse"><svg viewBox="0 0 24 24"><path d="M4 9l8 8 8-8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <button id="abilityBtn" aria-label="Habilidad especial">
+    <span class="ring"></span>
+    <span class="lbl" id="abilityLbl">HABILIDAD</span>
+  </button>
+</section>
+
+<!-- ============ PAUSA ============ -->
+<section id="pause" class="screen modal hidden">
+  <div class="sheet small">
+    <h2>PAUSA</h2>
+    <button id="resumeBtn" class="btn big">SEGUIR</button>
+    <button id="pauseMenuBtn" class="btn ghost">MENÚ PRINCIPAL</button>
+  </div>
+</section>
+
+<!-- ============ FIN DE PARTIDA ============ -->
+<section id="over" class="screen hidden">
+  <div class="over-panel">
+    <h2 id="overTitle">¡TE ATRAPÓ LUZU TV!</h2>
+    <div id="recordBanner" class="record-banner hidden">¡NUEVO RÉCORD!</div>
+    <div class="big-score"><small>PUNTUACIÓN</small><b id="overScore">0</b></div>
+    <div class="stats">
+      <div><small>RÉCORD</small><b id="overBest">0</b></div>
+      <div><small>PERSONAJE</small><b id="overChar">—</b></div>
+      <div><small>OBJETOS</small><b id="overItems">0</b></div>
+    </div>
+    <p id="overQuip" class="quip"></p>
+    <button id="overRank" class="rankline">—</button>
+    <p id="unlockMsg" class="unlock hidden">¡Desbloqueaste el vestuario alternativo!</p>
+    <button id="againBtn" class="btn big">VOLVER A JUGAR</button>
+    <button id="overMenuBtn" class="btn ghost">MENÚ PRINCIPAL</button>
+  </div>
+</section>
+
+<div id="toast"></div>
+<div id="nogl" class="hidden"><div><h2>Tu navegador no pudo iniciar WebGL</h2><p>Probá con Chrome o actualizá el navegador.</p></div></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/world.js"></script>
+<script src="js/net.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
